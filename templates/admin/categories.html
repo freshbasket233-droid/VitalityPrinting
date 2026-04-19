@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Categories - Admin{% endblock %}
+
+{% block content %}
+<section class="admin-categories">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="admin-title">Manage Categories</h1>
+            <a href="{{ url_for('admin.add_category') }}" class="btn-gold">+ Add New Category</a>
+        </div>
+        
+        <div class="glass-card">
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Slug</th>
+                            <th>Description</th>
+                            <th>Products</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                        <tr>
+                            <td>{{ category.id }}</td>
+                            <td>{{ category.name }}</td>
+                            <td>{{ category.slug }}</td>
+                            <td>{{ category.description[:50] }}{% if category.description|length > 50 %}...{% endif %}</td>
+                            <td>{{ category.products.count() }}</td>
+                            <td class="actions">
+                                <a href="{{ url_for('admin.edit_category', category_id=category.id) }}" class="btn-icon">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

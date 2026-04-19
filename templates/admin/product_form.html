@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Admin{% endblock %}
+
+{% block content %}
+<section class="admin-form-page">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="admin-title">{{ title }}</h1>
+            <a href="{{ url_for('admin.products') }}" class="btn-outline">← Back to Products</a>
+        </div>
+        
+        <div class="glass-card">
+            <form method="POST" action="" class="admin-form">
+                {{ form.hidden_tag() }}
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        {{ form.name.label(class="form-label") }}
+                        {{ form.name(class="form-input") }}
+                        {% if form.name.errors %}
+                            {% for error in form.name.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.slug.label(class="form-label") }}
+                        {{ form.slug(class="form-input") }}
+                        {% if form.slug.errors %}
+                            {% for error in form.slug.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-textarea", rows=5) }}
+                        {% if form.description.errors %}
+                            {% for error in form.description.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.base_price.label(class="form-label") }}
+                        {{ form.base_price(class="form-input", step="0.01") }}
+                        {% if form.base_price.errors %}
+                            {% for error in form.base_price.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.image_url.label(class="form-label") }}
+                        {{ form.image_url(class="form-input", placeholder="https://...") }}
+                        {% if form.image_url.errors %}
+                            {% for error in form.image_url.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.category_id.label(class="form-label") }}
+                        {{ form.category_id(class="form-select") }}
+                        {% if form.category_id.errors %}
+                            {% for error in form.category_id.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.options.label(class="form-label") }}
+                        {{ form.options(class="form-select", size=5) }}
+                        {% if form.options.errors %}
+                            {% for error in form.options.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                        <small class="form-hint">Hold Ctrl/Cmd to select multiple</small>
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                        {{ form.is_active() }}
+                        {{ form.is_active.label(class="checkbox-label") }}
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    {{ form.submit(class="btn-gold") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - Vitality Printing Service{% endblock %}
+
+{% block content %}
+<section class="user-orders-page">
+    <div class="container">
+        <div class="user-layout">
+            <!-- Sidebar -->
+            <aside class="user-sidebar glass-card">
+                <div class="user-avatar">
+                    <div class="avatar-initials">{{ current_user.username[0]|upper }}</div>
+                </div>
+                <h3 class="user-name">{{ current_user.username }}</h3>
+                <p class="user-email">{{ current_user.email }}</p>
+                <nav class="user-nav">
+                    <a href="{{ url_for('user.profile') }}" class="user-nav-link">Profile</a>
+                    <a href="{{ url_for('user.orders') }}" class="user-nav-link active">Orders</a>
+                    <a href="{{ url_for('user.wishlist') }}" class="user-nav-link">Wishlist</a>
+                    <a href="{{ url_for('user.reviews') }}" class="user-nav-link">Reviews</a>
+                </nav>
+            </aside>
+            
+            <!-- Main Content -->
+            <div class="user-content glass-card">
+                <h2 class="content-title">Order History</h2>
+                
+                {% if orders %}
+                <div class="orders-list">
+                    {% for order in orders %}
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <span class="order-number">Order #{{ order.order_number }}</span>
+                                <span class="order-date">{{ order.created_at.strftime('%B %d, %Y') }}</span>
+                            </div>
+                            <div class="order-status">
+                                <span class="status-badge status-{{ order.status }}">
+                                    {{ order.status|title }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="order-items">
+                            {% for item in order.items[:2] %}
+                            <div class="order-item">
+                                <span class="item-name">{{ item.product_name }}</span>
+                                <span class="item-quantity">x{{ item.quantity }}</span>
+                                <span class="item-price">${{ "%.2f"|format(item.price_at_time * item.quantity) }}</span>
+                            </div>
+                            {% endfor %}
+                            {% if order.items.count() > 2 %}
+                            <div class="order-more">+ {{ order.items.count() - 2 }} more items</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="order-footer">
+                            <div class="order-total">
+                                <strong>Total:</strong> ${{ "%.2f"|format(order.total_amount) }}
+                            </div>
+                            <a href="{{ url_for('user.order_detail', order_id=order.id) }}" class="btn-outline-small">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i data-feather="package" class="empty-icon"></i>
+                    <p>You haven't placed any orders yet.</p>
+                    <a href="{{ url_for('shop.products') }}" class="btn-gold-small">Start Shopping</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

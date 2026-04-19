@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Options - Admin{% endblock %}
+
+{% block content %}
+<section class="admin-options">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="admin-title">Manage Print Options</h1>
+            <a href="{{ url_for('admin.add_option') }}" class="btn-gold">+ Add New Option</a>
+        </div>
+        
+        <div class="glass-card">
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Value</th>
+                            <th>Price Modifier</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for option in options %}
+                        <tr>
+                            <td>{{ option.id }}</td>
+                            <td>{{ option.option_type|title }}</td>
+                            <td>{{ option.value }}</td>
+                            <td class="{% if option.price_modifier > 0 %}positive{% elif option.price_modifier < 0 %}negative{% endif %}">
+                                {% if option.price_modifier > 0 %}+{% endif %}${{ "%.2f"|format(option.price_modifier) }}
+                            </td>
+                            <td class="actions">
+                                <a href="{{ url_for('admin.edit_option', option_id=option.id) }}" class="btn-icon">Edit</a>
+                                <form method="POST" action="{{ url_for('admin.delete_option', option_id=option.id) }}" class="inline-form" onsubmit="return confirm('Delete this option? This may affect products using it.')">
+                                    <button type="submit" class="btn-icon danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

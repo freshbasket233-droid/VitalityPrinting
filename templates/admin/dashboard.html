@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Vitality Printing Service{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-dashboard">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="admin-title">Admin Dashboard</h1>
+            <p class="admin-subtitle">Welcome back, {{ current_user.username }}</p>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card glass-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <h3 class="stat-value">{{ total_users }}</h3>
+                    <p class="stat-label">Total Users</p>
+                </div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <h3 class="stat-value">{{ total_orders }}</h3>
+                    <p class="stat-label">Total Orders</p>
+                </div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">🖨️</div>
+                <div class="stat-info">
+                    <h3 class="stat-value">{{ total_products }}</h3>
+                    <p class="stat-label">Products</p>
+                </div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <h3 class="stat-value">${{ "%.2f"|format(total_revenue) }}</h3>
+                    <p class="stat-label">Total Revenue</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts -->
+        <div class="admin-grid">
+            <div class="chart-card glass-card">
+                <h3 class="card-title">Weekly Sales</h3>
+                <canvas id="sales-chart" 
+                        data-labels='{{ last_7_days|tojson }}' 
+                        data-values='{{ sales_data|tojson }}'
+                        width="400" 
+                        height="300">
+                </canvas>
+            </div>
+            
+            <div class="chart-card glass-card">
+                <h3 class="card-title">Top Products</h3>
+                <canvas id="products-chart" 
+                        data-labels='{{ top_products|map(attribute=0)|list|tojson }}' 
+                        data-values='{{ top_products|map(attribute=1)|list|tojson }}'
+                        width="400" 
+                        height="300">
+                </canvas>
+            </div>
+        </div>
+        
+        <!-- Revenue by Category (Optional) -->
+        {% if category_revenue %}
+        <div class="chart-card glass-card">
+            <h3 class="card-title">Revenue by Category</h3>
+            <canvas id="revenue-chart" 
+                    data-labels='{{ category_revenue|map(attribute=0)|list|tojson }}' 
+                    data-values='{{ category_revenue|map(attribute=1)|list|tojson }}'
+                    width="400" 
+                    height="300">
+            </canvas>
+        </div>
+        {% endif %}
+        
+        <!-- Recent Orders -->
+        <div class="recent-orders glass-card">
+            <div class="card-header">
+                <h3 class="card-title">Recent Orders</h3>
+                <a href="{{ url_for('admin.orders') }}" class="view-all">View All →</a>
+            </div>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.order_number }}</td>
+                            <td>{{ order.user.username }}</td>
+                            <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>
+                                <span class="status-badge status-{{ order.status }}">
+                                    {{ order.status|title }}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.order_detail', order_id=order.id) }}" class="btn-icon">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="quick-actions glass-card">
+            <h3 class="card-title">Quick Actions</h3>
+            <div class="actions-grid">
+                <a href="{{ url_for('admin.add_product') }}" class="action-btn">
+                    <i data-feather="plus-circle"></i> Add Product
+                </a>
+                <a href="{{ url_for('admin.add_category') }}" class="action-btn">
+                    <i data-feather="folder-plus"></i> Add Category
+                </a>
+                <a href="{{ url_for('admin.add_option') }}" class="action-btn">
+                    <i data-feather="settings"></i> Add Option
+                </a>
+                <a href="{{ url_for('admin.users') }}" class="action-btn">
+                    <i data-feather="users"></i> Manage Users
+                </a>
+                <a href="{{ url_for('admin.orders') }}" class="action-btn">
+                    <i data-feather="truck"></i> Manage Orders
+                </a>
+                <a href="{{ url_for('admin.products') }}" class="action-btn">
+                    <i data-feather="package"></i> Manage Products
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/admin-charts.js') }}"></script>
+{% endblock %}

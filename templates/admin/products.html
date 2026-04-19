@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Products - Admin{% endblock %}
+
+{% block content %}
+<section class="admin-products">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="admin-title">Manage Products</h1>
+            <a href="{{ url_for('admin.add_product') }}" class="btn-gold">+ Add New Product</a>
+        </div>
+        
+        <div class="glass-card">
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>{{ product.id }}</td>
+                            <td>
+                                <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-thumb">
+                            </td>
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.category.name if product.category else 'Uncategorized' }}</td>
+                            <td>${{ "%.2f"|format(product.base_price) }}</td>
+                            <td>
+                                <span class="status-badge status-{{ 'active' if product.is_active else 'inactive' }}">
+                                    {{ 'Active' if product.is_active else 'Inactive' }}
+                                </span>
+                            </td>
+                            <td class="actions">
+                                <a href="{{ url_for('admin.edit_product', product_id=product.id) }}" class="btn-icon">Edit</a>
+                                {% if product.is_active %}
+                                <form method="POST" action="{{ url_for('admin.delete_product', product_id=product.id) }}" class="inline-form">
+                                    <button type="submit" class="btn-icon danger" onclick="return confirm('Deactivate this product?')">Deactivate</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Vitality Printing Service{% endblock %}
+
+{% block content %}
+<section class="user-profile-page">
+    <div class="container">
+        <div class="user-layout">
+            <!-- Sidebar -->
+            <aside class="user-sidebar glass-card">
+                <div class="user-avatar">
+                    <div class="avatar-initials">{{ current_user.username[0]|upper }}</div>
+                </div>
+                <h3 class="user-name">{{ current_user.username }}</h3>
+                <p class="user-email">{{ current_user.email }}</p>
+                <nav class="user-nav">
+                    <a href="{{ url_for('user.profile') }}" class="user-nav-link active">
+                        <i data-feather="user"></i> Profile
+                    </a>
+                    <a href="{{ url_for('user.orders') }}" class="user-nav-link">
+                        <i data-feather="shopping-bag"></i> Orders
+                    </a>
+                    <a href="{{ url_for('user.wishlist') }}" class="user-nav-link">
+                        <i data-feather="heart"></i> Wishlist
+                    </a>
+                    <a href="{{ url_for('user.reviews') }}" class="user-nav-link">
+                        <i data-feather="star"></i> Reviews
+                    </a>
+                </nav>
+            </aside>
+            
+            <!-- Main Content -->
+            <div class="user-content glass-card">
+                <h2 class="content-title">Profile Settings</h2>
+                
+                <form method="POST" action="{{ url_for('user.profile') }}" class="profile-form">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-group">
+                        {{ form.username.label(class="form-label") }}
+                        {{ form.username(class="form-input") }}
+                        {% if form.username.errors %}
+                            {% for error in form.username.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-input") }}
+                        {% if form.email.errors %}
+                            {% for error in form.email.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-input", placeholder="Leave blank to keep current password") }}
+                        {% if form.password.errors %}
+                            {% for error in form.password.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.password2.label(class="form-label") }}
+                        {{ form.password2(class="form-input", placeholder="Confirm new password") }}
+                        {% if form.password2.errors %}
+                            {% for error in form.password2.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-actions">
+                        {{ form.submit(class="btn-gold") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

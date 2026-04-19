@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Admin{% endblock %}
+
+{% block content %}
+<section class="admin-form-page">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="admin-title">{{ title }}</h1>
+            <a href="{{ url_for('admin.options') }}" class="btn-outline">← Back to Options</a>
+        </div>
+        
+        <div class="glass-card">
+            <form method="POST" action="" class="admin-form">
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.option_type.label(class="form-label") }}
+                    {{ form.option_type(class="form-select") }}
+                    {% if form.option_type.errors %}
+                        {% for error in form.option_type.errors %}
+                            <span class="error-message">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.value.label(class="form-label") }}
+                    {{ form.value(class="form-input") }}
+                    {% if form.value.errors %}
+                        {% for error in form.value.errors %}
+                            <span class="error-message">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.price_modifier.label(class="form-label") }}
+                    {{ form.price_modifier(class="form-input", step="0.01") }}
+                    {% if form.price_modifier.errors %}
+                        {% for error in form.price_modifier.errors %}
+                            <span class="error-message">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="form-hint">Positive for additional cost, negative for discount</small>
+                </div>
+                
+                <div class="form-actions">
+                    {{ form.submit(class="btn-gold") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

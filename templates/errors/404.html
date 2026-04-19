@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - Vitality Printing Service{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container">
+        <div class="error-container glass-card">
+            <div class="error-code">404</div>
+            <h1 class="error-title">Page Not Found</h1>
+            <p class="error-message">The page you're looking for doesn't exist or has been moved.</p>
+            <div class="error-actions">
+                <a href="{{ url_for('shop.index') }}" class="btn-gold">Return Home</a>
+                <a href="{{ url_for('shop.products') }}" class="btn-outline">Browse Products</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

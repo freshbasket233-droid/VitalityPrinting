@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - Vitality Printing Service{% endblock %}
+
+{% block content %}
+<section class="cart-page">
+    <div class="container">
+        <h1 class="page-title">Shopping Cart</h1>
+        
+        {% if cart and cart.items.count() > 0 %}
+        <div class="cart-layout">
+            <div class="cart-items">
+                {% for item in cart.items %}
+                <div class="cart-item glass-card" data-item-id="{{ item.id }}">
+                    <div class="item-image">
+                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                    </div>
+                    <div class="item-details">
+                        <h3 class="item-name">{{ item.product.name }}</h3>
+                        <div class="item-customizations">
+                            {% set customizations = item.get_customizations() %}
+                            {% if customizations.options %}
+                            <div class="customization-badge">
+                                <strong>Options:</strong>
+                                {% for opt_id in customizations.options %}
+                                    {% for opt in item.product.options %}
+                                        {% if opt.id == opt_id|int %}
+                                            {{ opt.value }}{% if not loop.last %}, {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            {% if customizations.custom_text %}
+                            <div class="customization-badge">
+                                <strong>Custom Text:</strong> "{{ customizations.custom_text }}"
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="item-price-info">
+                            <div class="item-price">${{ "%.2f"|format(item.product.base_price) }}</div>
+                            {% if customizations.extra_price > 0 %}
+                            <div class="item-modifier">+ ${{ "%.2f"|format(customizations.extra_price) }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <div class="quantity-controls">
+                            <button class="qty-btn minus" data-item-id="{{ item.id }}">-</button>
+                            <input type="number" class="quantity-input" value="{{ item.quantity }}" min="1" max="100" data-item-id="{{ item.id }}">
+                            <button class="qty-btn plus" data-item-id="{{ item.id }}">+</button>
+                        </div>
+                        <div class="item-subtotal">
+                            <span class="subtotal-label">Subtotal:</span>
+                            <span class="subtotal-value" id="subtotal-{{ item.id }}">${{ "%.2f"|format(item.subtotal()) }}</span>
+                        </div>
+                        <button class="remove-item" data-item-id="{{ item.id }}" aria-label="Remove item">
+                            <i data-feather="trash-2"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="cart-summary glass-card">
+                <h3 class="summary-title">Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="summary-subtotal">${{ "%.2f"|format(cart.total()) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>Calculated at checkout</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span id="summary-total">${{ "%.2f"|format(cart.total()) }}</span>
+                </div>
+                <a href="{{ url_for('shop.checkout') }}" class="btn-gold btn-large checkout-btn">Proceed to Checkout</a>
+                <a href="{{ url_for('shop.products') }}" class="continue-shopping">Continue Shopping</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart glass-card">
+            <i data-feather="shopping-bag" class="empty-icon"></i>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added anything to your cart yet.</p>
+            <a href="{{ url_for('shop.products') }}" class="btn-gold">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        async function updateCartItem(itemId, quantity) {
+            try {
+                const response = await fetch(`/cart/update/${itemId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ quantity: quantity })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Update subtotal
+                    document.getElementById(`subtotal-${itemId}`).textContent = `$${data.item_subtotal.toFixed(2)}`;
+                    
+                    // Update cart totals
+                    document.getElementById('summary-subtotal').textContent = `$${data.cart_total.toFixed(2)}`;
+                    document.getElementById('summary-total').textContent = `$${data.cart_total.toFixed(2)}`;
+                    
+                    // Update cart count in navbar
+                    updateCartCount();
+                    
+                    showToast('Cart updated', 'success');
+                } else {
+                    showToast('Error updating cart', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error updating cart', 'error');
+            }
+        }
+        
+        async function removeCartItem(itemId) {
+            try {
+                const response = await fetch(`/cart/remove/${itemId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Remove item from DOM
+                    const itemElement = document.querySelector(`.cart-item[data-item-id="${itemId}"]`);
+                    if (itemElement) {
+                        itemElement.remove();
+                    }
+                    
+                    // Update cart totals
+                    document.getElementById('summary-subtotal').textContent = `$${data.cart_total.toFixed(2)}`;
+                    document.getElementById('summary-total').textContent = `$${data.cart_total.toFixed(2)}`;
+                    
+                    // Update cart count
+                    updateCartCount();
+                    
+                    showToast('Item removed from cart', 'success');
+                    
+                    // If cart is empty, reload to show empty cart message
+                    if (data.item_count === 0) {
+                        location.reload();
+                    }
+                } else {
+                    showToast('Error removing item', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error removing item', 'error');
+            }
+        }
+        
+        // Quantity buttons
+        document.querySelectorAll('.qty-btn.minus').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const itemId = this.dataset.itemId;
+                const input = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+                let newVal = parseInt(input.value) - 1;
+                if (newVal >= 1) {
+                    input.value = newVal;
+                    updateCartItem(itemId, newVal);
+                }
+            });
+        });
+        
+        document.querySelectorAll('.qty-btn.plus').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const itemId = this.dataset.itemId;
+                const input = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+                let newVal = parseInt(input.value) + 1;
+                if (newVal <= 100) {
+                    input.value = newVal;
+                    updateCartItem(itemId, newVal);
+                }
+            });
+        });
+        
+        document.querySelectorAll('.quantity-input').forEach(input => {
+            input.addEventListener('change', function() {
+                const itemId = this.dataset.itemId;
+                let newVal = parseInt(this.value);
+                if (isNaN(newVal) || newVal < 1) newVal = 1;
+                if (newVal > 100) newVal = 100;
+                this.value = newVal;
+                updateCartItem(itemId, newVal);
+            });
+        });
+        
+        document.querySelectorAll('.remove-item').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const itemId = this.dataset.itemId;
+                if (confirm('Remove this item from cart?')) {
+                    removeCartItem(itemId);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

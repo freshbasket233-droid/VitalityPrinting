@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Vitality Printing Service{% endblock %}
+
+{% block content %}
+<section class="product-detail-page">
+    <div class="container">
+        <div class="product-detail-layout">
+            <!-- Product Gallery -->
+            <div class="product-gallery glass-card">
+                <div class="main-image">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" id="main-product-image">
+                </div>
+                <div class="thumbnail-list">
+                    <div class="thumbnail active" data-image="{{ product.image_url }}">
+                        <img src="{{ product.image_url }}" alt="Main view">
+                    </div>
+                    {% if product.image_gallery %}
+                        {% for image in product.image_gallery %}
+                        <div class="thumbnail" data-image="{{ image }}">
+                            <img src="{{ image }}" alt="Product view {{ loop.index }}">
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Product Info -->
+            <div class="product-info-section">
+                <h1 class="product-title">{{ product.name }}</h1>
+                
+                <div class="product-rating">
+                    <div class="stars">
+                        {% for i in range(5) %}
+                            {% if i < avg_rating|int %}
+                                <i data-feather="star" class="star filled"></i>
+                            {% else %}
+                                <i data-feather="star" class="star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="rating-value">{{ avg_rating }} / 5</span>
+                    <span class="review-count">({{ reviews|length }} reviews)</span>
+                </div>
+                
+                <div class="product-price-large">
+                    <span class="price-label">Starting from</span>
+                    <span class="price-value" id="base-price">${{ "%.2f"|format(product.base_price) }}</span>
+                </div>
+                
+                <div class="product-description">
+                    <h3>Description</h3>
+                    <p>{{ product.description }}</p>
+                </div>
+                
+                <!-- Customization Options -->
+                <form id="customization-form" class="customization-form">
+                    <input type="hidden" id="product-id" value="{{ product.id }}">
+                    
+                    {% for option_type, options in options_by_type.items() %}
+                    <div class="option-group">
+                        <label class="option-label">{{ option_type|title }}</label>
+                        <div class="option-buttons">
+                            {% for option in options %}
+                            <button type="button" class="option-btn" data-option-id="{{ option.id }}" data-modifier="{{ option.price_modifier }}">
+                                {{ option.value }}
+                                {% if option.price_modifier > 0 %}
+                                    <span class="price-modifier">+${{ "%.2f"|format(option.price_modifier) }}</span>
+                                {% elif option.price_modifier < 0 %}
+                                    <span class="price-modifier negative">-${{ "%.2f"|format(option.price_modifier|abs) }}</span>
+                                {% endif %}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="option-group">
+                        <label class="option-label">Custom Text</label>
+                        <input type="text" id="custom-text" class="custom-text-input" placeholder="Enter your text (optional)">
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Upload Design</label>
+                        <div class="file-upload-area" id="file-upload-area">
+                            <input type="file" id="design-file" accept=".png,.jpg,.jpeg,.pdf" hidden>
+                            <div class="upload-placeholder">
+                                <i data-feather="upload-cloud"></i>
+                                <p>Drag & drop or click to upload</p>
+                                <small>PNG, JPG, PDF (max 10MB)</small>
+                            </div>
+                            <div class="upload-preview" style="display: none;">
+                                <i data-feather="file-text"></i>
+                                <span class="file-name"></span>
+                                <button type="button" class="remove-file">×</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quantity-selector">
+                        <label>Quantity</label>
+                        <div class="quantity-controls">
+                            <button type="button" class="qty-btn minus">-</button>
+                            <input type="number" id="quantity" value="1" min="1" max="100" class="quantity-input">
+                            <button type="button" class="qty-btn plus">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="price-summary">
+                        <div class="total-price">
+                            <span>Total Price:</span>
+                            <span id="total-price" class="total-amount">${{ "%.2f"|format(product.base_price) }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="product-actions">
+                        <button type="submit" class="btn-gold btn-large add-to-cart-btn">
+                            <i data-feather="shopping-bag"></i>
+                            Add to Cart
+                        </button>
+                        <button type="button" class="btn-outline btn-large wishlist-btn" data-product-id="{{ product.id }}">
+                            <i data-feather="heart"></i>
+                            Wishlist
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Reviews Section -->
+        <div class="reviews-section glass-card">
+            <h3 class="reviews-title">Customer Reviews</h3>
+            
+            {% if current_user.is_authenticated %}
+            <div class="write-review">
+                <a href="{{ url_for('user.write_review', product_id=product.id) }}" class="btn-gold-small">Write a Review</a>
+            </div>
+            {% endif %}
+            
+            <div class="reviews-list">
+                {% for review in reviews %}
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <strong class="reviewer-name">{{ review.user.username }}</strong>
+                            <div class="review-stars">
+                                {% for i in range(5) %}
+                                    {% if i < review.rating %}
+                                        <i data-feather="star" class="star filled small"></i>
+                                    {% else %}
+                                        <i data-feather="star" class="star small"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <span class="review-date">{{ review.created_at.strftime('%B %d, %Y') }}</span>
+                    </div>
+                    <p class="review-comment">{{ review.comment }}</p>
+                </div>
+                {% else %}
+                <p class="no-reviews">No reviews yet. Be the first to review this product!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedOptions = [];
+    let basePrice = {{ product.base_price }};
+    let customFile = null;
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Option buttons
+        const optionBtns = document.querySelectorAll('.option-btn');
+        optionBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const optionId = this.dataset.optionId;
+                const modifier = parseFloat(this.dataset.modifier) || 0;
+                
+                // Toggle active state
+                if (this.classList.contains('active')) {
+                    this.classList.remove('active');
+                    selectedOptions = selectedOptions.filter(id => id !== optionId);
+                } else {
+                    // Remove other options of same type (for radio behavior)
+                    const parentGroup = this.closest('.option-group');
+                    parentGroup.querySelectorAll('.option-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    selectedOptions = selectedOptions.filter(id => {
+                        const oldBtn = document.querySelector(`.option-btn[data-option-id="${id}"]`);
+                        return oldBtn && oldBtn.closest('.option-group') !== parentGroup;
+                    });
+                    selectedOptions.push(optionId);
+                }
+                updateTotalPrice();
+            });
+        });
+        
+        // Quantity controls
+        const quantityInput = document.getElementById('quantity');
+        const minusBtn = document.querySelector('.qty-btn.minus');
+        const plusBtn = document.querySelector('.qty-btn.plus');
+        
+        minusBtn.addEventListener('click', () => {
+            let val = parseInt(quantityInput.value);
+            if (val > 1) {
+                quantityInput.value = val - 1;
+                updateTotalPrice();
+            }
+        });
+        
+        plusBtn.addEventListener('click', () => {
+            let val = parseInt(quantityInput.value);
+            if (val < 100) {
+                quantityInput.value = val + 1;
+                updateTotalPrice();
+            }
+        });
+        
+        quantityInput.addEventListener('change', () => {
+            let val = parseInt(quantityInput.value);
+            if (isNaN(val) || val < 1) quantityInput.value = 1;
+            if (val > 100) quantityInput.value = 100;
+            updateTotalPrice();
+        });
+        
+        // File upload
+        const fileUploadArea = document.getElementById('file-upload-area');
+        const fileInput = document.getElementById('design-file');
+        const uploadPlaceholder = document.querySelector('.upload-placeholder');
+        const uploadPreview = document.querySelector('.upload-preview');
+        const fileNameSpan = document.querySelector('.file-name');
+        
+        fileUploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                if (file.size > 10 * 1024 * 1024) {
+                    showToast('File size exceeds 10MB', 'error');
+                    return;
+                }
+                customFile = file;
+                fileNameSpan.textContent = file.name;
+                uploadPlaceholder.style.display = 'none';
+                uploadPreview.style.display = 'flex';
+            }
+        });
+        
+        document.querySelector('.remove-file')?.addEventListener('click', function() {
+            customFile = null;
+            fileInput.value = '';
+            uploadPlaceholder.style.display = 'flex';
+            uploadPreview.style.display = 'none';
+        });
+        
+        // Form submission
+        const form = document.getElementById('customization-form');
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const productId = document.getElementById('product-id').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const customText = document.getElementById('custom-text').value;
+            
+            // Calculate extra price from options
+            let extraPrice = 0;
+            selectedOptions.forEach(optionId => {
+                const btn = document.querySelector(`.option-btn[data-option-id="${optionId}"]`);
+                if (btn) {
+                    extraPrice += parseFloat(btn.dataset.modifier) || 0;
+                }
+            });
+            
+            const customizations = {
+                options: selectedOptions,
+                custom_text: customText,
+                extra_price: extraPrice
+            };
+            
+            const formData = new FormData();
+            formData.append('quantity', quantity);
+            formData.append('customizations', JSON.stringify(customizations));
+            
+            if (customFile) {
+                formData.append('design', customFile);
+            }
+            
+            try {
+                const response = await fetch(`/cart/add/${productId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Added to cart successfully!', 'success');
+                    updateCartCount();
+                } else {
+                    showToast(data.message || 'Error adding to cart', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error adding to cart', 'error');
+            }
+        });
+        
+        // Wishlist button
+        const wishlistBtn = document.querySelector('.wishlist-btn');
+        if (wishlistBtn) {
+            wishlistBtn.addEventListener('click', async function() {
+                const productId = this.dataset.productId;
+                try {
+                    const response = await fetch(`/user/wishlist/add/${productId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else {
+                        showToast('Added to wishlist!', 'success');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('Please login to add to wishlist', 'info');
+                }
+            });
+        }
+        
+        function updateTotalPrice() {
+            let extraPrice = 0;
+            selectedOptions.forEach(optionId => {
+                const btn = document.querySelector(`.option-btn[data-option-id="${optionId}"]`);
+                if (btn) {
+                    extraPrice += parseFloat(btn.dataset.modifier) || 0;
+                }
+            });
+            
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const total = (basePrice + extraPrice) * quantity;
+            document.getElementById('total-price').textContent = `$${total.toFixed(2)}`;
+        }
+        
+        // Thumbnail gallery
+        const thumbnails = document.querySelectorAll('.thumbnail');
+        const mainImage = document.getElementById('main-product-image');
+        
+        thumbnails.forEach(thumb => {
+            thumb.addEventListener('click', function() {
+                const imageUrl = this.dataset.image;
+                if (imageUrl) {
+                    mainImage.src = imageUrl;
+                    thumbnails.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

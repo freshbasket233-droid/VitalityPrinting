@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}All Products - Vitality Printing Service{% endblock %}
+
+{% block content %}
+<section class="products-page">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Our Collection</h1>
+            <p class="page-subtitle">Discover premium printing solutions for every need</p>
+        </div>
+        
+        <div class="products-layout">
+            <!-- Filters Sidebar -->
+            <aside class="filters-sidebar glass-card">
+                <h3 class="filters-title">Filters</h3>
+                
+                <div class="filter-group">
+                    <label for="category-filter">Category</label>
+                    <select id="category-filter" class="filter-select">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.slug }}" {% if current_category == category.slug %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Price Range</label>
+                    <div class="price-range">
+                        <input type="number" id="min-price" placeholder="Min" class="price-input">
+                        <span>-</span>
+                        <input type="number" id="max-price" placeholder="Max" class="price-input">
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="sort-filter">Sort By</label>
+                    <select id="sort-filter" class="filter-select">
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest First</option>
+                        <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="name_asc" {% if current_sort == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
+                    </select>
+                </div>
+                
+                <button id="apply-filters" class="btn-gold">Apply Filters</button>
+                <button id="clear-filters" class="btn-outline-small">Clear All</button>
+            </aside>
+            
+            <!-- Products Grid -->
+            <div class="products-content">
+                <div class="products-grid">
+                    {% for product in products %}
+                    <div class="product-card glass-card animate-on-scroll">
+                        <div class="product-image">
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                            <div class="product-overlay">
+                                <button class="quick-add" data-product-id="{{ product.id }}" data-product-name="{{ product.name }}">
+                                    Quick Add
+                                </button>
+                                <a href="{{ url_for('shop.product_detail', slug=product.slug) }}" class="view-details">View Details</a>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-name">{{ product.name }}</h3>
+                            <p class="product-price">${{ "%.2f"|format(product.base_price) }}</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="no-products">
+                        <p>No products found matching your criteria.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if pagination and pagination.pages > 1 %}
+                <div class="pagination">
+                    {% if pagination.has_prev %}
+                    <a href="{{ url_for('shop.products', page=pagination.prev_num, category=current_category, sort=current_sort) }}" class="page-link">‹ Previous</a>
+                    {% endif %}
+                    
+                    {% for page_num in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                        {% if page_num %}
+                            {% if page_num == pagination.page %}
+                            <span class="page-link active">{{ page_num }}</span>
+                            {% else %}
+                            <a href="{{ url_for('shop.products', page=page_num, category=current_category, sort=current_sort) }}" class="page-link">{{ page_num }}</a>
+                            {% endif %}
+                        {% else %}
+                            <span class="page-dots">...</span>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if pagination.has_next %}
+                    <a href="{{ url_for('shop.products', page=pagination.next_num, category=current_category, sort=current_sort) }}" class="page-link">Next ›</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const applyFilters = document.getElementById('apply-filters');
+        const clearFilters = document.getElementById('clear-filters');
+        const categoryFilter = document.getElementById('category-filter');
+        const sortFilter = document.getElementById('sort-filter');
+        const minPrice = document.getElementById('min-price');
+        const maxPrice = document.getElementById('max-price');
+        
+        function buildUrl() {
+            const params = new URLSearchParams();
+            if (categoryFilter.value) params.append('category', categoryFilter.value);
+            if (sortFilter.value) params.append('sort', sortFilter.value);
+            if (minPrice.value) params.append('min_price', minPrice.value);
+            if (maxPrice.value) params.append('max_price', maxPrice.value);
+            return `/products?${params.toString()}`;
+        }
+        
+        applyFilters.addEventListener('click', function() {
+            window.location.href = buildUrl();
+        });
+        
+        clearFilters.addEventListener('click', function() {
+            window.location.href = '/products';
+        });
+        
+        // Quick add functionality
+        document.querySelectorAll('.quick-add').forEach(button => {
+            button.addEventListener('click', async function(e) {
+                e.preventDefault();
+                const productId = this.dataset.productId;
+                const productName = this.dataset.productName;
+                
+                try {
+                    const response = await fetch(`/cart/add/${productId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ quantity: 1, customizations: {} })
+                    });
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        showToast(`${productName} added to cart!`, 'success');
+                        updateCartCount();
+                    } else {
+                        showToast('Error adding to cart', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('Error adding to cart', 'error');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

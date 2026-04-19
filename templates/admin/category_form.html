@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Admin{% endblock %}
+
+{% block content %}
+<section class="admin-form-page">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="admin-title">{{ title }}</h1>
+            <a href="{{ url_for('admin.categories') }}" class="btn-outline">← Back to Categories</a>
+        </div>
+        
+        <div class="glass-card">
+            <form method="POST" action="" class="admin-form">
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.name.label(class="form-label") }}
+                    {{ form.name(class="form-input") }}
+                    {% if form.name.errors %}
+                        {% for error in form.name.errors %}
+                            <span class="error-message">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.slug.label(class="form-label") }}
+                    {{ form.slug(class="form-input") }}
+                    {% if form.slug.errors %}
+                        {% for error in form.slug.errors %}
+                            <span class="error-message">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.description.label(class="form-label") }}
+                    {{ form.description(class="form-textarea", rows=4) }}
+                    {% if form.description.errors %}
+                        {% for error in form.description.errors %}
+                            <span class="error-message">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-actions">
+                    {{ form.submit(class="btn-gold") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

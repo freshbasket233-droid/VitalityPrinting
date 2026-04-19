@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.order_number }} - Admin{% endblock %}
+
+{% block content %}
+<section class="admin-order-detail">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="admin-title">Order #{{ order.order_number }}</h1>
+            <a href="{{ url_for('admin.orders') }}" class="btn-outline">← Back to Orders</a>
+        </div>
+        
+        <div class="order-detail-grid">
+            <div class="order-info glass-card">
+                <h3>Order Information</h3>
+                <div class="info-row">
+                    <strong>Customer:</strong>
+                    <span>{{ order.user.username }} ({{ order.user.email }})</span>
+                </div>
+                <div class="info-row">
+                    <strong>Date:</strong>
+                    <span>{{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                </div>
+                <div class="info-row">
+                    <strong>Payment Method:</strong>
+                    <span>{{ order.payment_method|upper }}</span>
+                </div>
+                
+                <form method="POST" action="{{ url_for('admin.order_detail', order_id=order.id) }}" class="status-form">
+                    {{ form.hidden_tag() }}
+                    <div class="form-group">
+                        {{ form.status.label(class="form-label") }}
+                        {{ form.status(class="form-select") }}
+                    </div>
+                    {{ form.submit(class="btn-gold-small") }}
+                </form>
+            </div>
+            
+            <div class="shipping-info glass-card">
+                <h3>Shipping Address</h3>
+                <p>{{ order.shipping_address|replace('\n', '<br>')|safe }}</p>
+            </div>
+        </div>
+        
+        <div class="order-items glass-card">
+            <h3>Order Items</h3>
+            <div class="table-responsive">
+                <table class="order-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items %}
+                        <tr>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>${{ "%.2f"|format(item.price_at_time) }}</td>
+                            <td>${{ "%.2f"|format(item.price_at_time * item.quantity) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="3"><strong>Total</strong></td>
+                            <td><strong>${{ "%.2f"|format(order.total_amount) }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

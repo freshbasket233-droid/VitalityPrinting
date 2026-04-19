@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Vitality Printing Service - Luxury Printing Solutions{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-background"></div>
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title animate-fade-up">
+                Premium Printing for<br>
+                <span class="gold-text">Exceptional Brands</span>
+            </h1>
+            <p class="hero-subtitle animate-fade-up delay-1">
+                Luxury-quality print solutions crafted for businesses that demand perfection.
+                From visiting cards to packaging labels, we bring your vision to life.
+            </p>
+            <div class="hero-buttons animate-fade-up delay-2">
+                <a href="{{ url_for('shop.products') }}" class="btn-gold">Explore Products</a>
+                <a href="{{ url_for('shop.products') }}" class="btn-outline">Order Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="featured-products">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Featured Collections</h2>
+            <p class="section-subtitle">Curated selections of our most sought-after printing services</p>
+        </div>
+        
+        <div class="products-grid">
+            {% for product in featured_products %}
+            <div class="product-card glass-card animate-on-scroll">
+                <div class="product-image">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                    <div class="product-overlay">
+                        <a href="{{ url_for('shop.product_detail', slug=product.slug) }}" class="btn-gold-small">View Details</a>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-price">From ${{ "%.2f"|format(product.base_price) }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Trending Slider -->
+<section class="trending-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Trending Now</h2>
+            <p class="section-subtitle">Discover what's inspiring the creative community</p>
+        </div>
+        
+        <div class="slider-container">
+            <div class="slider" id="trending-slider">
+                {% for product in trending_products %}
+                <div class="slide">
+                    <div class="trending-card">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                        <div class="trending-info">
+                            <h3>{{ product.name }}</h3>
+                            <p class="price">${{ "%.2f"|format(product.base_price) }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="slider-btn prev" aria-label="Previous slide">‹</button>
+            <button class="slider-btn next" aria-label="Next slide">›</button>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-subtitle">Find the perfect printing solution for your needs</p>
+        </div>
+        
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{{ url_for('shop.products', category=category.slug) }}" class="category-card glass-card animate-on-scroll">
+                <div class="category-icon">
+                    {% if category.name == 'Visiting Cards' %}
+                        💳
+                    {% elif category.name == 'Brochures' %}
+                        📖
+                    {% elif category.name == 'Flyers' %}
+                        📄
+                    {% elif category.name == 'Posters' %}
+                        🖼️
+                    {% elif category.name == 'Banners' %}
+                        🎯
+                    {% else %}
+                        ✨
+                    {% endif %}
+                </div>
+                <h3 class="category-name">{{ category.name }}</h3>
+                <p class="category-description">{{ category.description[:80] }}{% if category.description|length > 80 %}...{% endif %}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="why-choose-us">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Why Choose Vitality?</h2>
+            <p class="section-subtitle">Experience the difference of premium craftsmanship</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">🏆</div>
+                <h3>Premium Quality</h3>
+                <p>Only the finest papers and finishes for exceptional results</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">⚡</div>
+                <h3>Fast Turnaround</h3>
+                <p>Express delivery options to meet your deadlines</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">🎨</div>
+                <h3>Custom Design</h3>
+                <p>Expert designers to bring your vision to life</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">🌿</div>
+                <h3>Sustainable</h3>
+                <p>Eco-friendly materials and responsible practices</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Simple slider implementation
+    class TrendingSlider {
+        constructor() {
+            this.slider = document.getElementById('trending-slider');
+            this.slides = document.querySelectorAll('.slide');
+            this.currentIndex = 0;
+            this.slideCount = this.slides.length;
+            this.autoPlayInterval = null;
+            
+            if (this.slideCount > 0) {
+                this.init();
+            }
+        }
+        
+        init() {
+            // Set up navigation buttons
+            const prevBtn = document.querySelector('.slider-btn.prev');
+            const nextBtn = document.querySelector('.slider-btn.next');
+            
+            if (prevBtn) prevBtn.addEventListener('click', () => this.prevSlide());
+            if (nextBtn) nextBtn.addEventListener('click', () => this.nextSlide());
+            
+            // Start autoplay
+            this.startAutoPlay();
+            
+            // Pause on hover
+            const container = document.querySelector('.slider-container');
+            if (container) {
+                container.addEventListener('mouseenter', () => this.stopAutoPlay());
+                container.addEventListener('mouseleave', () => this.startAutoPlay());
+            }
+            
+            // Show first slide
+            this.updateSlider();
+        }
+        
+        updateSlider() {
+            const offset = -this.currentIndex * 100;
+            if (this.slider) {
+                this.slider.style.transform = `translateX(${offset}%)`;
+            }
+        }
+        
+        nextSlide() {
+            this.currentIndex = (this.currentIndex + 1) % this.slideCount;
+            this.updateSlider();
+        }
+        
+        prevSlide() {
+            this.currentIndex = (this.currentIndex - 1 + this.slideCount) % this.slideCount;
+            this.updateSlider();
+        }
+        
+        startAutoPlay() {
+            this.stopAutoPlay();
+            this.autoPlayInterval = setInterval(() => this.nextSlide(), 5000);
+        }
+        
+        stopAutoPlay() {
+            if (this.autoPlayInterval) {
+                clearInterval(this.autoPlayInterval);
+                this.autoPlayInterval = null;
+            }
+        }
+    }
+    
+    // Initialize slider when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+        new TrendingSlider();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - Vitality Printing Service{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container">
+        <div class="error-container glass-card">
+            <div class="error-code">500</div>
+            <h1 class="error-title">Server Error</h1>
+            <p class="error-message">Something went wrong on our end. Please try again later.</p>
+            <div class="error-actions">
+                <a href="{{ url_for('shop.index') }}" class="btn-gold">Return Home</a>
+                <a href="mailto:support@vitality.com" class="btn-outline">Contact Support</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

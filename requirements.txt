@@ -1,0 +1,16 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-Login
+Flask-WTF
+Flask-Caching
+Flask-Mail
+Flask-Limiter
+Flask-Talisman
+python-dotenv
+Werkzeug
+SQLAlchemy
+psycopg2-binary
+Pillow
+Faker
+email_validator

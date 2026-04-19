@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist - Vitality Printing Service{% endblock %}
+
+{% block content %}
+<section class="user-wishlist-page">
+    <div class="container">
+        <div class="user-layout">
+            <!-- Sidebar -->
+            <aside class="user-sidebar glass-card">
+                <div class="user-avatar">
+                    <div class="avatar-initials">{{ current_user.username[0]|upper }}</div>
+                </div>
+                <h3 class="user-name">{{ current_user.username }}</h3>
+                <p class="user-email">{{ current_user.email }}</p>
+                <nav class="user-nav">
+                    <a href="{{ url_for('user.profile') }}" class="user-nav-link">Profile</a>
+                    <a href="{{ url_for('user.orders') }}" class="user-nav-link">Orders</a>
+                    <a href="{{ url_for('user.wishlist') }}" class="user-nav-link active">Wishlist</a>
+                    <a href="{{ url_for('user.reviews') }}" class="user-nav-link">Reviews</a>
+                </nav>
+            </aside>
+            
+            <!-- Main Content -->
+            <div class="user-content glass-card">
+                <h2 class="content-title">My Wishlist</h2>
+                
+                {% if wishlist_items %}
+                <div class="wishlist-grid">
+                    {% for item in wishlist_items %}
+                    <div class="wishlist-item">
+                        <div class="wishlist-image">
+                            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                        </div>
+                        <div class="wishlist-info">
+                            <h3 class="wishlist-name">{{ item.product.name }}</h3>
+                            <p class="wishlist-price">${{ "%.2f"|format(item.product.base_price) }}</p>
+                            <div class="wishlist-actions">
+                                <button class="btn-gold-small add-to-cart-wishlist" data-product-id="{{ item.product.id }}">
+                                    Add to Cart
+                                </button>
+                                <form method="POST" action="{{ url_for('user.remove_from_wishlist', product_id=item.product.id) }}" class="inline-form">
+                                    <button type="submit" class="btn-outline-small remove-wishlist">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i data-feather="heart" class="empty-icon"></i>
+                    <p>Your wishlist is empty.</p>
+                    <a href="{{ url_for('shop.products') }}" class="btn-gold-small">Browse Products</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.add-to-cart-wishlist').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const productId = this.dataset.productId;
+            try {
+                const response = await fetch(`/cart/add/${productId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ quantity: 1, customizations: {} })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Added to cart!', 'success');
+                    updateCartCount();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error adding to cart', 'error');
+            }
+        });
+    });
+</script>
+{% endblock %}

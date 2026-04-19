@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}My Reviews - Vitality Printing Service{% endblock %}
+
+{% block content %}
+<section class="user-reviews-page">
+    <div class="container">
+        <div class="user-layout">
+            <aside class="user-sidebar glass-card">
+                <div class="user-avatar">
+                    <div class="avatar-initials">{{ current_user.username[0]|upper }}</div>
+                </div>
+                <h3 class="user-name">{{ current_user.username }}</h3>
+                <p class="user-email">{{ current_user.email }}</p>
+                <nav class="user-nav">
+                    <a href="{{ url_for('user.profile') }}" class="user-nav-link">Profile</a>
+                    <a href="{{ url_for('user.orders') }}" class="user-nav-link">Orders</a>
+                    <a href="{{ url_for('user.wishlist') }}" class="user-nav-link">Wishlist</a>
+                    <a href="{{ url_for('user.reviews') }}" class="user-nav-link active">Reviews</a>
+                </nav>
+            </aside>
+            
+            <div class="user-content glass-card">
+                <h2 class="content-title">My Reviews</h2>
+                
+                {% if reviews %}
+                <div class="reviews-list">
+                    {% for review in reviews %}
+                    <div class="review-card">
+                        <div class="review-product">
+                            <h3>{{ review.product.name }}</h3>
+                            <div class="review-stars">
+                                {% for i in range(5) %}
+                                    {% if i < review.rating %}
+                                        <i data-feather="star" class="star filled"></i>
+                                    {% else %}
+                                        <i data-feather="star" class="star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <p class="review-comment">{{ review.comment }}</p>
+                        <div class="review-footer">
+                            <span class="review-date">{{ review.created_at.strftime('%B %d, %Y') }}</span>
+                            <a href="{{ url_for('shop.product_detail', slug=review.product.slug) }}" class="view-product">View Product →</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i data-feather="star" class="empty-icon"></i>
+                    <p>You haven't written any reviews yet.</p>
+                    <a href="{{ url_for('shop.products') }}" class="btn-gold-small">Write a Review</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
